@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অনলাইন পরীক্ষা</title>
+<style>
+#dq-root,#dq-root *{box-sizing:border-box}
+#dq-root{position:relative;width:100%;max-width:820px;height:760px;margin:0 auto;font-family:'Noto Sans Bengali','Hind Siliguri',Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;background:#f4f6fb;border:1px solid #d6dbe6;border-radius:12px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dq-root input{-webkit-user-select:text;user-select:text}
+#dq-root button{font-family:inherit;cursor:pointer}
+.dq-scr{display:none;height:100%;flex-direction:column}
+.dq-pad{padding:18px;overflow-y:auto;flex:1}
+.dq-card{background:#fff;border:1px solid #e1e6f0;border-radius:12px;padding:16px;margin-bottom:12px}
+.dq-h1{font-size:21px;font-weight:700;color:#1a56db;margin:0 0 4px}
+.dq-chips span{display:inline-block;background:#e8efff;color:#1a56db;border-radius:20px;padding:3px 12px;margin:6px 6px 0 0;font-size:13px;font-weight:600}
+.dq-rules{margin:8px 0 0;padding-left:20px;font-size:14px}
+.dq-rules li{margin:3px 0}
+.dq-lbl{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
+.dq-in{width:100%;padding:11px 12px;border:1px solid #b9c2d6;border-radius:8px;font-size:16px;font-family:inherit}
+.dq-btn{background:#1a56db;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700}
+.dq-btn.g{background:#fff;color:#1a56db;border:1px solid #1a56db}
+.dq-btn.r{background:#dc2626}
+.dq-btn:disabled{opacity:.45;cursor:not-allowed}
+.dq-err{color:#dc2626;font-size:14px;min-height:20px;margin-top:8px}
+.dq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#1a56db;color:#fff}
+.dq-tm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.dq-tm.low{color:#fecaca}
+.dq-mini{font-size:12px;opacity:.95}
+.dq-sub{background:#fff;color:#1a56db;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:14px}
+.dq-body{flex:1;overflow-y:auto;padding:14px}
+.dq-qc{background:#fff;border:1px solid #e1e6f0;border-radius:12px;padding:14px;margin-bottom:14px}
+.dq-badge{display:inline-block;background:#e8efff;color:#1a56db;border-radius:6px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+.dq-q{font-size:16px;font-weight:600;white-space:pre-line;margin-bottom:12px}
+.dq-opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid #cbd3e3;border-radius:10px;padding:11px 12px;margin-bottom:9px;font-size:16px;color:#1f2937}
+.dq-opt b{flex:0 0 28px;height:28px;border-radius:50%;background:#eef1f8;display:flex;align-items:center;justify-content:center;font-size:14px}
+.dq-opt.sel{border-color:#1a56db;background:#e8efff}
+.dq-opt.sel b{background:#1a56db;color:#fff}
+.dq-opt.dim{opacity:.55;cursor:not-allowed}
+.dq-foot{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #e1e6f0}
+.dq-foot .dq-btn{flex:1;padding:10px 6px;font-size:15px}
+.dq-ov{display:none;position:absolute;inset:0;background:rgba(15,23,42,.55);z-index:20;align-items:center;justify-content:center;padding:14px}
+.dq-box{background:#fff;border-radius:12px;padding:16px;max-width:460px;width:100%;max-height:90%;overflow-y:auto}
+.dq-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:10px 0}
+.dq-grid button{padding:9px 0;border-radius:8px;border:1px solid #cbd3e3;background:#fff;font-size:14px;font-weight:600}
+.dq-grid button.ans{background:#1a56db;color:#fff;border-color:#1a56db}
+.dq-grid button.cur{outline:3px solid #f59e0b}
+.dq-toast{display:none;position:absolute;left:12px;right:12px;top:64px;z-index:30;background:#b91c1c;color:#fff;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;text-align:center}
+.dq-tb{width:100%;border-collapse:collapse;margin:8px 0}
+.dq-tb td{padding:7px 4px;border-bottom:1px solid #e5e9f2;font-size:15px}
+.dq-tb td:last-child{text-align:right;font-weight:700}
+.dq-big{font-size:34px;font-weight:800;color:#1a56db;text-align:center;margin:4px 0}
+@media print{#dq-root{display:none!important}}
+</style>
+<style>html,body{margin:0;padding:0;background:#f4f6fb}#dq-root{height:100vh;height:100dvh;border:0;border-radius:0}.dq-opt{min-height:48px}.dq-opt span{min-width:0;overflow-wrap:anywhere}.dq-q{overflow-wrap:anywhere}.dq-who{background:#1a56db;color:#fff;border-radius:14px;padding:18px;margin-bottom:12px;text-align:center}.dq-who b{display:block;font-size:22px}@media(max-width:480px){.dq-pad,.dq-body{padding:10px}.dq-card,.dq-qc{padding:12px}.dq-h1{font-size:19px}}</style>
+<div id="dq-root">
+ <div id="dq-start" class="dq-scr"><div class="dq-pad">
+  <div class="dq-who">Guided by-<b>Abrar Hasnat Fahad</b>Applied Mathematics<br>University of Rajshahi</div>
+  <div class="dq-card">
+   <h1 class="dq-h1">DCU ভর্তি প্রস্তুতি — অনলাইন পরীক্ষা</h1>
+   <div class="dq-chips"><span>ফিজিক্স ১৫টি</span><span>ম্যাথ ১৫টি</span><span>মোট ৩০টি MCQ</span><span>সময় ৩০ মিনিট</span></div>
+   <ul class="dq-rules">
+    <li>পুরো পরীক্ষার জন্য মোট সময় ৩০ মিনিট। সময় শেষ হলে নিজে থেকেই জমা হবে।</li>
+    <li>প্রতিটি সঠিক উত্তরে ১ নম্বর।</li>
+    <li>অপশনে চাপ দিলেই উত্তর লক হয়ে যাবে, আর বদলানো যাবে না।</li>
+    <li>অন্য ট্যাব বা অ্যাপে গেলে সতর্কতা পাবে। ৩ বার হলে পরীক্ষা নিজে থেকেই জমা হয়ে যাবে।</li>
+    <li>কপি, পেস্ট, রাইট-ক্লিক, প্রিন্ট ও সোর্স দেখা বন্ধ।</li>
+    <li>রিফ্রেশ করলেও টাইমার থামবে না, আর দেওয়া উত্তর লক থাকবে।</li>
+   </ul>
+  </div>
+  <div class="dq-card">
+   <label class="dq-lbl" for="dq-name">তোমার নাম</label>
+   <input id="dq-name" class="dq-in" type="text" maxlength="60" autocomplete="off" placeholder="পুরো নাম লেখো">
+   <label class="dq-lbl" for="dq-roll">রোল / মোবাইল নম্বর</label>
+   <input id="dq-roll" class="dq-in" type="text" maxlength="20" autocomplete="off" placeholder="রোল বা মোবাইল নম্বর">
+   <div id="dq-serr" class="dq-err"></div>
+   <button id="dq-go" class="dq-btn" type="button" style="width:100%;margin-top:6px">পরীক্ষা শুরু করো</button>
+  </div>
+ </div></div>
+
+ <div id="dq-exam" class="dq-scr">
+  <div class="dq-head">
+   <div><div class="dq-tm" id="dq-tm">30:00</div><div class="dq-mini" id="dq-wn">সতর্কতা: ০/৩</div></div>
+   <div class="dq-mini" id="dq-pr" style="text-align:right">উত্তর: ০/৩০<br>নিচে নেমে শেষে জমা দিন</div>
+  </div>
+  <div class="dq-body" id="dq-bodyx">
+   <div id="dq-list"></div>
+   <button id="dq-sub" class="dq-btn" type="button" style="width:100%;margin:6px 0 18px">জমা দিন</button>
+  </div>
+ </div>
+
+ <div id="dq-res" class="dq-scr"><div class="dq-pad">
+  <div class="dq-card">
+   <h1 class="dq-h1" id="dq-rt">পরীক্ষা শেষ</h1>
+   <div class="dq-mini" id="dq-rsn" style="color:#6b7280"></div>
+   <div class="dq-big" id="dq-rtot"></div>
+   <table class="dq-tb" id="dq-rtb"></table>
+   <div id="dq-rsend" style="font-size:14px;margin-top:8px"></div>
+   <button id="dq-resend" class="dq-btn" type="button" style="display:none;margin-top:10px;width:100%">আবার পাঠাও</button>
+  </div>
+ </div></div>
+
+ <div id="dq-mod" class="dq-ov"><div class="dq-box">
+  <b style="font-size:17px">পরীক্ষা জমা দেবে?</b>
+  <p id="dq-modt" style="margin:10px 0"></p>
+  <div style="display:flex;gap:8px">
+   <button id="dq-modn" class="dq-btn g" type="button" style="flex:1">ফিরে যাও</button>
+   <button id="dq-mody" class="dq-btn r" type="button" style="flex:1">জমা দিন</button>
+  </div>
+ </div></div>
+ <div id="dq-toast" class="dq-toast"></div>
+</div>
+<script>
+(function(){
+'use strict';
+/* ===== CONFIG ===== */
+var FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSdBrI3xNcXYE529NhcNPrbhfvXSMx5BLnihmgoDSONVSk7Qeg/formResponse";
+var F={name:'entry.1631069127',roll:'entry.1387719698',total:'entry.763334988',subj:'entry.696475436',warn:'entry.2046861348',time:'entry.10518177',code:'entry.154184053',detail:'entry.1003868914'};
+var EXAM_ID='2026-12-29-physics-math';
+var TOTAL=1800,MAXW=3,SALT='dcu15v65g';
+var API=""; // Apps Script Web App URL দিলে সার্ভার-সিঙ্ক চালু হবে
+/* ================== */
+var LOCK='dcu_exam_'+EXAM_ID;
+var LB=['ক','খ','গ','ঘ'],SUB=['ফিজিক্স','ম্যাথ'];
+var QS=[
+{s:0,n:1,q:"1 কিলোওয়াট ঘণ্টা সমান কত জুল?",o:["3600000 J","1000 J","3600 J","600 J"],h:"1bjsy4kb"},
+{s:0,n:2,q:"একটি কণার উপর F = (3î + 4ĵ − 2k̂) বল প্রয়োগে কণাটির r = (6î − 2ĵ + k̂) সরণ হয়। প্রয়োগকৃত বল দ্বারা সম্পাদিত কাজের পরিমাণ কত হবে?",o:["(9î + 2ĵ − k̂)","8 J","(−3î + 6ĵ − 3k̂)","32 J"],h:"1fxx739i"},
+{s:0,n:3,q:"একটি কণার ভরবেগ p। কণাটির গতিশক্তি দ্বিগুণ করা হলে এর নতুন ভরবেগ কত হবে?",o:["8p","2p","√2 p","4p"],h:"qydo49lg"},
+{s:0,n:4,q:"একটি দালানের ছাদের সাথে 5 m লম্বা একটি মই অনুভূমিকের সাথে 30° কোণ করে আছে। 30 kg ভরের একটি বালক 10 kg ভরের একটি বস্তু নিয়ে 30 sec এ ছাদে উঠে। বালকটির কাজের পরিমাণ কত?",o:["245 J","490 J","735 J","980 J"],h:"2fgz92o7"},
+{s:0,n:5,q:"স্প্রিং ধ্রুবকের একক কোনটি?",o:["Nm⁻¹","Nm","Nm²","Nm⁻²"],h:"5vz9skxu"},
+{s:0,n:6,q:"m এবং 2m ভরের দুটি বস্তুর রৈখিক ভরবেগের অনুপাত 2:1 হলে এদের গতিশক্তির অনুপাত হবে—",o:["√2:1","8:1","2:1","4:1"],h:"1qdz84jy"},
+{s:0,n:7,q:"ক্ষমতার মাত্রা সমীকরণ—",o:["[ML²T⁻²]","[ML³T²]","[ML²T⁻³]","[ML²T⁻¹]"],h:"romyah4x"},
+{s:0,n:8,q:"30 m উচ্চতা থেকে একটি বস্তুকে বিনা বাধায় পড়তে দিলে কোন উচ্চতায় গতিশক্তি বিভবশক্তির দ্বিগুণ হবে?",o:["15 m","25 m","28 m","10 m"],h:"r39o84yc"},
+{s:0,n:9,q:"দুটি বস্তুর ভর ও ভরবেগ যথাক্রমে m₁, p₁ এবং m₂, p₂। এদের গতিশক্তি যথাক্রমে E₁ ও E₂। যদি m₁ = m₂/2 এবং p₁ = p₂ হয় তবে নীচের কোন সম্পর্কটি সঠিক?",o:["E₁ = 2E₂","E₁ = E₂","E₁ = 4E₂","E₁ = 0.5E₂"],h:"zmpkvljg"},
+{s:0,n:10,q:"কোনো গ্রহের গতি সম্পর্কিত কেপলারের ২য় সূত্রে নিচের কোন ভৌত রাশি সংরক্ষিত হয়?",o:["রৈখিক ভরবেগ","কৌণিক ভরবেগ","গতি শক্তি","স্থিতি শক্তি"],h:"1wn4cs6l"},
+{s:0,n:11,q:"একটি কৃত্রিম উপগ্রহ বৃত্তাকার কক্ষপথে পৃথিবীকে আবর্তন করছে। এর প্রদক্ষিণ বেগ পৃথিবী পৃষ্ঠ থেকে কোন বস্তুর মুক্তিবেগের অর্ধেক। পৃথিবীর গড় ব্যাসার্ধ R হলে উপগ্রহটির উচ্চতা কত?",o:["R/2","3R/2","R","2R"],h:"oryb21yw"},
+{s:0,n:12,q:"মুক্তিবেগের রাশিমালা হলো—",o:["vₑ = √(GM/R)","vₑ = √(2GM/R²)","vₑ = √(2g/R)","vₑ = √(2gR)"],h:"8od826w3"},
+{s:0,n:13,q:"কেপলারের আবর্তনকালের সূত্রটি হলো?",o:["T ∝ R^(3/2)","T ∝ R","T² ∝ R²","None"],h:"22i9itlg"},
+{s:0,n:14,q:"কোনটি সর্বাপেক্ষা দুর্বল বল?",o:["electromagnetic force","gravitational force","strong nuclear force","weak nuclear force"],h:"14v2lz4h"},
+{s:0,n:15,q:"মঙ্গল গ্রহের ব্যাসার্ধ 3.4×10⁶ m এবং মধ্যাকর্ষ জনিত ত্বরণ 3.7 m/s² হলে মঙ্গল গ্রহে কোন বস্তুর মুক্তিবেগ কত হবে?",o:["12.58 km/s","3.55 km/s","5.02 km/s","11.20 km/s"],h:"as9exzqo"},
+{s:1,n:1,q:"d/dx {cos⁻¹(sin x)} নিচের কোনটি?",o:["−1","1","x","1/x"],h:"1f2zjt40"},
+{s:1,n:2,q:"x = 2 বিন্দুতে y = x³ − 5x² + 6 এর ঢাল কত হবে?",o:["−6","−8","−7","−9"],h:"2acl560k"},
+{s:1,n:3,q:"lim (x→0) (cos x − 1) / x² = ?",o:["−1","1/2","−1/2","1"],h:"2armo762"},
+{s:1,n:4,q:"(4, 3) বিন্দুতে 3x² − 4y² = 12 অধিবৃত্তের স্পর্শকের ঢালের মান—",o:["−1","3/4","4/3","1"],h:"x1iicqt8"},
+{s:1,n:5,q:"k-এর কোন মানের জন্য y = kx(1 − x) বক্ররেখার মূলবিন্দুতে স্পর্শকটি x-অক্ষের সাথে 30° কোণ উৎপন্ন করে?",o:["1/√3","√3","√3/2","1"],h:"9xbsi6kf"},
+{s:1,n:6,q:"f(x) = 10 হলে ∫₀^(5/2) f(x) dx = ?",o:["15","25","20","14"],h:"mv1i23rd"},
+{s:1,n:7,q:"y² = 4x এবং y = x দ্বারা আবদ্ধ ক্ষেত্রের ক্ষেত্রফল—",o:["8 square unit","3/8 square unit","8/3 square unit","4 square unit"],h:"1qevt35k"},
+{s:1,n:8,q:"∫₋₁¹ |x| dx = ?",o:["2","−1","0","1"],h:"i5wdvgw9"},
+{s:1,n:9,q:"y = x, y = 0 রেখা এবং x² + y² = 16 বৃত্ত দ্বারা প্রথম চতুর্ভাগে আবদ্ধ ক্ষেত্রের ক্ষেত্রফল কত?",o:["2π square units","3π square units","4π square units","5π square units"],h:"19cmnl0f"},
+{s:1,n:10,q:"∫₀^(π/4) (tan³x + tan x) dx = ?",o:["1/4","1/2","π/2","π/4"],h:"1kepfpsf"},
+{s:1,n:11,q:"∫₀² |x − 1| dx = ?",o:["0","2","1","3"],h:"1qauifex"},
+{s:1,n:12,q:"∫₀^(π/2) cos³x dx এর মান কত?",o:["2/7","2/5","1/3","2/3"],h:"3sndpx62"},
+{s:1,n:13,q:"∫₁^e ln x dx = ?",o:["1","−1","0","e"],h:"1h05m41u"},
+{s:1,n:14,q:"∫₀¹ x/(2 − x²) dx এর মান কত?",o:["log 2","½ log 2","2 log 2","−½ log 2"],h:"hi5398hj"},
+{s:1,n:15,q:"∫eˣ (tan x − ln|cos x|) dx এর মান কত?",o:["eˣ / ln|cos x| + c","eˣ ln|cot x| + c","eˣ ln|sec x| + c","কোনটিই নয়"],h:"270cdm9g"}
+];
+var h53=function(str,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);};
+function H(s){return h53(SALT+'|'+s,7).toString(36).slice(0,8);}
+var $=function(i){return document.getElementById(i);};
+var mem={};
+var NM='DCUX|'+LOCK+'|';
+function sGet(k){var v=null;try{v=window.localStorage.getItem(k);}catch(e){}
+ if(!v)v=mem[k]||null;
+ if(!v){try{var w=String(window.name);if(w.indexOf(NM)===0)v=w.slice(NM.length);}catch(e){}}
+ return v;}
+function sSet(k,v){mem[k]=v;try{window.localStorage.setItem(k,v);}catch(e){}try{window.name=NM+v;}catch(e){}}
+function sClear(k){delete mem[k];try{window.localStorage.removeItem(k);}catch(e){}try{if(String(window.name).indexOf(NM)===0)window.name='';}catch(e){}}
+var leaving=false;
+window.addEventListener('beforeunload',function(){leaving=true;});
+window.addEventListener('pagehide',function(){leaving=true;});
+window.addEventListener('pageshow',function(){leaving=false;});
+var useAPI=/^https:\/\//.test(API),off=0;
+function now(){return Date.now()+off;}
+function toBn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(d);});}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var S=null,tm=null,last=0,tt=null,tc=0,dirty=false,syncing=false,cards=[],doneTimer=null;
+function save(){if(S)sSet(LOCK,JSON.stringify(S));}
+function load(){var r=sGet(LOCK);if(!r)return null;try{var o=JSON.parse(r);if(o&&o.v===1&&o.order&&o.order.length===QS.length)return o;}catch(e){}return null;}
+function jp(params,cb,eb){
+ var n='dqcb'+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement('script'),fin=false,to;
+ function clean(){clearTimeout(to);try{delete window[n];}catch(e){window[n]=undefined;}if(s.parentNode)s.parentNode.removeChild(s);}
+ to=setTimeout(function(){if(!fin){fin=true;clean();if(eb)eb();}},15000);
+ window[n]=function(d){if(fin)return;fin=true;clean();cb(d);};
+ s.onerror=function(){if(!fin){fin=true;clean();if(eb)eb();}};
+ var q=[];for(var k in params)q.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k]));
+ q.push('cb='+n);
+ s.src=API+(API.indexOf('?')>-1?'&':'?')+q.join('&');
+ document.head.appendChild(s);
+}
+function pay(){var t={};for(var k in S.t)t[k]=Math.round(S.t[k]);return JSON.stringify({a:S.a,t:t,warn:S.warn,keys:S.keys,done:!!S.done,why:S.why||'',used:S.used||0,sent:!!S.sent});}
+function adopt(sv){
+ if(!S||!sv)return;
+ var ch=false;
+ for(var k in (sv.a||{})){if(S.a[k]===undefined){S.a[k]=sv.a[k];ch=true;}}
+ if((sv.warn||0)>S.warn){S.warn=sv.warn;ch=true;}
+ if(sv.sent)S.sent=true;
+ if(sv.done&&!S.done){
+  S.done=true;S.why=sv.why||'সার্ভার থেকে সমাপ্ত';
+  S.used=sv.used||Math.max(0,Math.min(TOTAL,Math.floor((now()-(S.start||Date.now()))/1000)));
+  S.res=null;clearInterval(tm);finish();return;
+ }
+ if(S.done&&sv.done)S.ack=true;
+ if(ch){save();if(live())buildList();}
+}
+function sync(){
+ if(!useAPI||!S||!S.key)return;
+ if(syncing){dirty=true;return;}
+ syncing=true;dirty=false;
+ jp({act:'save',key:S.key,s:pay()},function(d){syncing=false;if(d&&d.ok&&d.s){adopt(d.s);if(dirty)sync();}else{dirty=true;}},function(){syncing=false;dirty=true;});
+}
+function pull(){
+ if(!useAPI||!S||!S.key)return;
+ jp({act:'get',key:S.key},function(d){if(d&&d.ok&&typeof d.now==='number'){off=d.now-Date.now();if(d.s){if(d.s.start)S.start=d.s.start;adopt(d.s);}}},function(){});
+}
+function pushDone(){
+ if(!useAPI||!S||!S.key)return;
+ clearInterval(doneTimer);var n=0;
+ doneTimer=setInterval(function(){if(!S||S.ack||++n>40){clearInterval(doneTimer);return;}sync();},3000);
+ sync();
+}
+function show(id){['dq-start','dq-exam','dq-res'].forEach(function(x){$(x).style.display=(x===id?'flex':'none');});}
+function toast(m){var t=$('dq-toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none';},4500);}
+function live(){return S&&!S.done&&$('dq-exam').style.display==='flex';}
+function nAns(){var c=0;for(var k in S.a)c++;return c;}
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+function head(rem){var e=$('dq-tm');e.textContent=fmt(rem);e.className='dq-tm'+(rem<=300?' low':'');$('dq-wn').textContent='সতর্কতা: '+toBn(S.warn)+'/'+toBn(MAXW);$('dq-pr').textContent='উত্তর: '+toBn(nAns())+'/'+toBn(QS.length);}
+function remain(){return TOTAL-Math.floor((now()-S.start)/1000);}
+function tick(){
+ if(!S||S.done)return;
+ var t0=Date.now(),dt=Math.min(Math.max(0,t0-last),3000)/1000;last=t0;tc++;
+ if(!document.hidden&&cards.length){var qi=S.order[curIdx()];S.t[qi]=(S.t[qi]||0)+dt;}
+ var r=remain();if(r<=0){head(0);submit('সময় শেষ');return;}
+ head(r);save();
+ if(useAPI&&S.key&&(dirty||tc%10===0))sync();
+}
+function paint(i){
+ var qi=S.order[i],sel=S.a[qi],kids=cards[i].opts.children;
+ for(var k=0;k<kids.length;k++){kids[k].className='dq-opt'+(sel===k?' sel':'')+(sel!==undefined&&sel!==k?' dim':'');}
+}
+function buildList(){
+ var L=$('dq-list');L.innerHTML='';cards=[];
+ S.order.forEach(function(qi,i){
+  var q=QS[qi],ord=S.o[qi],c=document.createElement('div');c.className='dq-qc';
+  var bd=document.createElement('span');bd.className='dq-badge';bd.textContent=SUB[q.s]+' • প্রশ্ন '+toBn(i+1)+'/'+toBn(QS.length);
+  var qt=document.createElement('div');qt.className='dq-q';qt.textContent=q.q;
+  var box=document.createElement('div');
+  ord.forEach(function(oi,k){
+   var b=document.createElement('button');b.type='button';
+   var l=document.createElement('b');l.textContent=LB[k];
+   var t=document.createElement('span');t.textContent=q.o[oi];
+   b.appendChild(l);b.appendChild(t);
+   b.onclick=function(){pick(i,k);};
+   box.appendChild(b);
+  });
+  c.appendChild(bd);c.appendChild(qt);c.appendChild(box);L.appendChild(c);
+  cards.push({el:c,opts:box});paint(i);
+ });
+ head(remain());
+}
+function pick(i,k){var qi=S.order[i];if(S.done||S.a[qi]!==undefined)return;S.a[qi]=k;save();paint(i);head(remain());dirty=true;sync();}
+function curIdx(){
+ if(!cards.length)return 0;
+ var top=$('dq-bodyx').getBoundingClientRect().top+40;
+ for(var i=0;i<cards.length;i++){if(cards[i].el.getBoundingClientRect().bottom>top)return i;}
+ return cards.length-1;
+}
+function serr(m){$('dq-serr').textContent=m;$('dq-go').disabled=false;}
+function begin(){
+ var n=$('dq-name').value.replace(/\s+/g,' ').trim(),r=$('dq-roll').value.trim();
+ if(n.length<2){serr('নাম লেখো।');return;}
+ if(r.length<3){serr('রোল বা মোবাইল নম্বর লেখো।');return;}
+ var ex=load();if(ex){S=ex;boot();return;}
+ var key='k:'+EXAM_ID+'|'+r.toLowerCase().replace(/\s+/g,'');
+ var o=QS.map(function(){return shuf([0,1,2,3]);});
+ var order=shuf(QS.map(function(q,i){return i;}));
+ if(!useAPI){S={v:1,key:'',name:n,roll:r,start:Date.now(),order:order,o:o,a:{},t:{},warn:0,keys:0,done:false,sent:false,sending:false,res:null};save();enter();return;}
+ $('dq-go').disabled=true;$('dq-serr').textContent='সংযোগ হচ্ছে…';
+ jp({act:'init',key:key,s:JSON.stringify({name:n,roll:r,order:order,o:o,a:{},t:{},warn:0,keys:0,done:false})},function(d){
+  if(!d||!d.ok||!d.s){serr('সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করো।');return;}
+  if(typeof d.now==='number')off=d.now-Date.now();
+  var v=d.s;
+  S={v:1,key:key,name:v.name||n,roll:v.roll||r,start:v.start||Date.now(),order:v.order||order,o:v.o||o,a:v.a||{},t:v.t||{},warn:v.warn||0,keys:v.keys||0,done:!!v.done,why:v.why||'',used:v.used||0,sent:!!v.sent,sending:false,res:null};
+  $('dq-serr').textContent='';$('dq-go').disabled=false;save();boot();
+ },function(){serr('ইন্টারনেট বা সার্ভারে সংযোগ হয়নি। সংযোগ দেখে আবার চেষ্টা করো।');});
+}
+function enter(){
+ show('dq-exam');last=Date.now();buildList();
+ clearInterval(tm);tm=setInterval(tick,1000);
+ for(var i=0;i<cards.length;i++){
+  if(S.a[S.order[i]]===undefined){
+   if(i)$('dq-bodyx').scrollTop+=cards[i].el.getBoundingClientRect().top-$('dq-bodyx').getBoundingClientRect().top;
+   break;
+  }
+ }
+}
+function submit(why){
+ if(!S||S.done)return;S.done=true;S.why=why;
+ S.used=Math.max(0,Math.min(TOTAL,Math.floor((now()-S.start)/1000)));
+ clearInterval(tm);$('dq-mod').style.display='none';finish();
+}
+function finish(){
+ var per=[0,0],cnt=[0,0],det=[];
+ QS.forEach(function(q,qi){
+  cnt[q.s]++;var ord=S.o[qi],c=-1;
+  ord.forEach(function(oi,k){if(H(q.q+'|'+q.o[oi])===q.h)c=k;});
+  var k=S.a[qi],tag=SUB[q.s]+'-'+toBn(q.n)+': ';
+  if(k===undefined){det.push(tag+'— সঠিক-'+(c>-1?LB[c]:'?'));return;}
+  var ok=(k===c);if(ok)per[q.s]++;
+  det.push(tag+LB[k]+(ok?'✓':'✗ সঠিক-'+(c>-1?LB[c]:'?'))+' ('+toBn(Math.round(S.t[qi]||0))+'সে)');
+ });
+ var tot=per[0]+per[1],used=Math.max(0,Math.min(TOTAL,S.used||0));
+ var sub=SUB.map(function(s,i){return s+' '+toBn(per[i])+'/'+toBn(cnt[i]);}).join('; ');
+ var code=h53(S.name+'|'+S.roll+'|'+tot+'|'+EXAM_ID,11).toString(36).toUpperCase().slice(0,8);
+ var tx=toBn(Math.floor(used/60))+' মিনিট '+toBn(used%60)+' সেকেন্ড';
+ S.res={tot:tot,all:QS.length,sub:sub,per:per,cnt:cnt,time:tx,code:code,why:S.why||'শেষ',
+  det:'পরীক্ষা: '+EXAM_ID+' — '+det.join('; ')+' | কী-চেষ্টা: '+toBn(S.keys||0)};
+ save();showRes();pushDone();if(!S.sent&&!S.sending)send();
+}
+function showRes(){
+ var R=S.res;show('dq-res');
+ $('dq-rt').textContent=S.name;
+ $('dq-rsn').textContent='রোল/মোবাইল: '+S.roll+' • জমার কারণ: '+R.why;
+ $('dq-rtot').textContent='মোট '+toBn(R.tot)+' / '+toBn(R.all);
+ var h='';SUB.forEach(function(s,i){h+='<tr><td>'+s+'</td><td>'+toBn(R.per[i])+' / '+toBn(R.cnt[i])+'</td></tr>';});
+ h+='<tr><td>সতর্কতা</td><td>'+toBn(S.warn)+'</td></tr><tr><td>সময় লেগেছে</td><td>'+R.time+'</td></tr><tr><td>রেজাল্ট কোড</td><td>'+R.code+'</td></tr>';
+ $('dq-rtb').innerHTML=h;stat();
+}
+function stat(){
+ if(!S||!S.res)return;var e=$('dq-rsend'),b=$('dq-resend');
+ if(S.sent){e.style.color='#15803d';e.textContent='✔ ফলাফল জমা হয়েছে। এখন এই পেজ বন্ধ করতে পারো।';b.style.display='none';}
+ else if(S.sending){e.style.color='#6b7280';e.textContent='ফলাফল পাঠানো হচ্ছে…';b.style.display='none';}
+ else{e.style.color='#b91c1c';e.textContent='ফলাফল পাঠানো যায়নি। রেজাল্ট কোড ('+S.res.code+') স্যারকে জানাও এবং নিচের বোতামে আবার চেষ্টা করো।';b.style.display='block';}
+}
+function send(){
+ var R=S.res,p=[];
+ function add(k,v){p.push(encodeURIComponent(k)+'='+encodeURIComponent(v));}
+ add(F.name,S.name);add(F.roll,S.roll);add(F.total,toBn(R.tot)+'/'+toBn(R.all));add(F.subj,R.sub);add(F.warn,String(S.warn));add(F.time,R.time);add(F.code,R.code);add(F.detail,R.det);
+ var body=p.join('&'),tries=0;S.sending=true;stat();
+ (function attempt(){
+  tries++;
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();},8000);
+  var fail=function(){
+   clearTimeout(timer);
+   if(tries<2){attempt();}
+   else{S.sending=false;S.sent=false;save();stat();}
+  };
+  try{
+   fetch(FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body,signal:ctrl?ctrl.signal:undefined})
+    .then(function(){clearTimeout(timer);S.sending=false;S.sent=true;save();stat();dirty=true;sync();})
+    .catch(fail);
+  }catch(e){fail();}
+ })();
+}
+function askSubmit(){var left=QS.length-nAns();$('dq-modt').textContent=left>0?('এখনও '+toBn(left)+'টি প্রশ্নের উত্তর দাওনি। জমা দিলে আর ফেরা যাবে না।'):'সব প্রশ্নের উত্তর দিয়েছ। জমা দিলে আর ফেরা যাবে না।';$('dq-mod').style.display='flex';}
+function boot(){
+ if(S.done){if(!S.res){finish();}else{showRes();pushDone();if(!S.sent&&!S.sending)send();}return;}
+ if(remain()<=0){submit('সময় শেষ');return;}
+ enter();pull();
+}
+$('dq-go').onclick=begin;
+$('dq-sub').onclick=askSubmit;
+$('dq-modn').onclick=function(){$('dq-mod').style.display='none';};
+$('dq-mody').onclick=function(){submit('নিজে জমা দিয়েছে');};
+$('dq-resend').onclick=function(){if(S&&S.res&&!S.sending)send();};
+['copy','cut','paste','contextmenu','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();if(live())toast('এই কাজ পরীক্ষার সময় বন্ধ।');});});
+document.addEventListener('selectstart',function(e){var t=e.target&&e.target.tagName;if(t!=='INPUT')e.preventDefault();});
+document.addEventListener('keydown',function(e){
+ var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+ var bad=(e.key==='F12')||(c&&['u','s','p','c','x','v','a'].indexOf(k)>-1)||(c&&e.shiftKey&&['i','j','c','k'].indexOf(k)>-1);
+ if(bad){e.preventDefault();if(live()){S.keys++;save();dirty=true;}toast('সতর্কতা: এই কিবোর্ড শর্টকাট পরীক্ষার সময় নিষিদ্ধ।');}
+});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden&&live()&&!leaving){
+  S.warn++;save();head(remain());dirty=true;sync();
+  if(S.warn>=MAXW){submit('ট্যাব/অ্যাপ বদল '+toBn(MAXW)+' বার');}
+  else toast('সতর্কতা '+toBn(S.warn)+'/'+toBn(MAXW)+': ট্যাব বা অ্যাপ বদলিয়েছ! '+toBn(MAXW)+' বারে পরীক্ষা নিজে থেকে জমা হবে।');
+ }
+});
+window.dqResetExam=function(){sClear(LOCK);clearInterval(tm);clearInterval(doneTimer);S=null;cards=[];show('dq-start');};
+S=load();
+if(S){boot();}else{show('dq-start');}
+})();
+</script>
